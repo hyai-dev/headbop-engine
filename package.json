@@ -1,0 +1,32 @@
+{
+  "name": "headbop-engine",
+  "version": "1.0.0",
+  "description": "Zero-dependency HTML5 Canvas beat-sync headbop and #00FF00 chroma-key green screen animation micro-engine.",
+  "main": "src/headbop-engine.js",
+  "files": [
+    "src/headbop-engine.js",
+    "README.md",
+    "LICENSE"
+  ],
+  "keywords": [
+    "headbop",
+    "head-bop",
+    "html5-canvas",
+    "green-screen",
+    "chroma-key",
+    "gif-maker",
+    "phonk",
+    "capcut",
+    "cat-meme",
+    "beat-sync"
+  ],
+  "homepage": "https://bopmotion.com",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/hyai-dev/headbop-engine.git"
+  },
+  "bugs": {
+    "url": "https://github.com/hyai-dev/headbop-engine/issues"
+  },
+  "license": "MIT"
+}

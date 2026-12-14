@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>headbop-engine — Live Interactive Canvas Demo</title>
+  <style>
+    :root {
+      --bg: #0b0d12;
+      --panel: #141821;
+      --border: #252c3b;
+      --text: #f3f5f8;
+      --muted: #98a2b3;
+      --accent: #7c5cff;
+      --accent-hover: #9074ff;
+      --green: #00ff00;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+    }
+    .cta-bar {
+      background: linear-gradient(90deg, #1a1333 0%, #24194a 50%, #14262a 100%);
+      border-bottom: 1px solid #352968;
+      padding: 12px 18px;
+      text-align: center;
+      font-size: 14px;
+      line-height: 1.45;
+    }
+    .cta-bar a {
+      color: #c8b6ff;
+      font-weight: 700;
+      text-decoration: none;
+      margin-left: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(124, 92, 255, 0.22);
+      border: 1px solid rgba(167, 139, 250, 0.45);
+      display: inline-block;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .cta-bar a:hover {
+      background: var(--accent);
+      color: #ffffff;
+    }
+    main {
+      width: 100%;
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 28px 20px 44px;
+      flex: 1;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    h1 {
+      margin: 0;
+      font-size: 24px;
+      letter-spacing: -0.02em;
+    }
+    .subtitle {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .badge {
+      font-size: 12px;
+      font-weight: 600;
+      color: #a5f3fc;
+      background: rgba(6, 182, 212, 0.12);
+      border: 1px solid rgba(6, 182, 212, 0.3);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(280px, 1fr) 300px;
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 760px) {
+      .workspace { grid-template-columns: 1fr; }
+    }
+    .stage-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    canvas {
+      width: 100%;
+      max-width: 480px;
+      aspect-ratio: 1 / 1;
+      border-radius: 12px;
+      display: block;
+      background: #000000;
+      border: 1px solid var(--border);
+    }
+    .stage-meta {
+      width: 100%;
+      max-width: 480px;
+      margin-top: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .controls {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .control-group label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+    .control-group label span {
+      color: #c8b6ff;
+      font-variant-numeric: tabular-nums;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+    .preset-row, .seg-row {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    .preset-row.three { grid-template-columns: repeat(3, 1fr); }
+    .preset-row.four { grid-template-columns: repeat(4, 1fr); }
+    button {
+      font: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 10px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: #1c2230;
+      color: var(--text);
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    button:hover { border-color: #4a5568; }
+    button.active {
+      background: var(--accent);
+      border-color: var(--accent-hover);
+      color: #ffffff;
+    }
+    button.green-active {
+      background: #00d400;
+      border-color: #00ff00;
+      color: #052e05;
+    }
+    .toggle-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .action-btn {
+      width: 100%;
+      padding: 10px 14px;
+      background: #232a3b;
+    }
+    .studio-note {
+      font-size: 12px;
+      line-height: 1.5;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+      padding-top: 14px;
+    }
+    .studio-note a {
+      color: #c8b6ff;
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .studio-note a:hover { text-decoration: underline; }
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 16px 20px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    footer a { color: #c8b6ff; text-decoration: none; margin: 0 8px; }
+    footer a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <div class="cta-bar">
+    Want AI head cutout, 1080p 60fps MP4/GIF export &amp; Phonk beats?
+    <a href="https://bopmotion.com" target="_blank" rel="noopener">Try BopMotion free online &rarr;</a>
+  </div>
+
+  <main>
+    <header>
+      <div>
+        <h1>headbop-engine</h1>
+        <p class="subtitle">Zero-dependency HTML5 Canvas beat-sync headbop &amp; <code>#00FF00</code> chroma-key micro-engine.</p>
+      </div>
+      <span class="badge">MIT Open Source · 0 Dependencies</span>
+    </header>
+
+    <div class="workspace">
+      <section class="stage-card">
+        <canvas id="stage" width="600" height="600"></canvas>
+        <div class="stage-meta">
+          <span id="statusText">128 BPM · Classic (#000000) · 16-beat pan</span>
+          <span>600 &times; 600 Canvas</span>
+        </div>
+      </section>
+
+      <aside class="controls">
+        <div class="control-group">
+          <label for="bpmSlider">Tempo (BPM) <span id="bpmVal">128 BPM</span></label>
+          <input id="bpmSlider" type="range" min="60" max="180" value="128" />
+          <div class="preset-row three" style="margin-top:8px;">
+            <button type="button" data-bpm="95">95 Chill</button>
+            <button type="button" data-bpm="128" class="active">128 Meme</button>
+            <button type="button" data-bpm="155">155 Phonk</button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <label>Background Stage</label>
+          <div class="seg-row">
+            <button type="button" id="btnClassic" class="active">Classic Black</button>
+            <button type="button" id="btnGreen">#00FF00 Green</button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <label>Bounce Curve</label>
+          <div class="preset-row three">
+            <button type="button" data-curve="sharp" class="active">Sharp</button>
+            <button type="button" data-curve="smooth">Smooth</button>
+            <button type="button" data-curve="double">Double</button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <label>Sprite Count (1–4)</label>
+          <div class="preset-row four">
+            <button type="button" data-count="1">1</button>
+            <button type="button" data-count="2">2</button>
+            <button type="button" data-count="3" class="active">3</button>
+            <button type="button" data-count="4">4</button>
+          </div>
+        </div>
+
+        <div class="toggle-row">
+          <span>16-Beat Camera Pan</span>
+          <input id="panToggle" type="checkbox" checked />
+        </div>
+
+        <button type="button" id="togglePlay" class="action-btn">Pause Animation</button>
+
+        <div class="studio-note">
+          Need automatic face/pet cutout, audio-synced 808 Phonk tracks, or instant MP4/GIF downloads for TikTok &amp; CapCut?
+          <a href="https://bopmotion.com/head-bop-green-screen-maker" target="_blank" rel="noopener">Open BopMotion Studio &rarr;</a>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <footer>
+    MIT License &middot;
+    <a href="https://github.com/hyai-dev/headbop-engine" target="_blank" rel="noopener">GitHub Repo</a> &middot;
+    <a href="https://bopmotion.com" target="_blank" rel="noopener">BopMotion Online Studio</a> &middot;
+    <a href="https://bopmotion.com/head-bop-gif-maker" target="_blank" rel="noopener">Head Bop GIF Maker</a>
+  </footer>
+
+  <script src="../src/headbop-engine.js"></script>
+  <script>
+    (function () {
+      function makeCatSvg(opts) {
+        var stripes = opts.stripes ? (
+          '<path d="M92 71 L96 90 M110 68 L110 89 M128 71 L124 90" stroke="' + opts.stripes + '" stroke-width="6" stroke-linecap="round"/>'
+        ) : '';
+        var muzzle = opts.muzzle ? (
+          '<ellipse cx="110" cy="144" rx="46" ry="30" fill="' + opts.muzzle + '"/>'
+        ) : '';
+        var patch = opts.patch ? (
+          '<path d="M50 76 Q88 52 102 92 Q76 112 46 106 Z" fill="' + opts.patch + '"/>'
+        ) : '';
+        var svg =
+          '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 220">' +
+          '<rect width="220" height="220" fill="' + opts.bg + '"/>' +
+          // Ears
+          '<polygon points="46,102 58,34 102,68" fill="' + opts.fur + '" stroke="#1e293b" stroke-width="5" stroke-linejoin="round"/>' +
+          '<polygon points="174,102 162,34 118,68" fill="' + opts.fur + '" stroke="#1e293b" stroke-width="5" stroke-linejoin="round"/>' +
+          '<polygon points="56,92 64,49 92,71" fill="' + opts.innerEar + '"/>' +
+          '<polygon points="164,92 156,49 128,71" fill="' + opts.innerEar + '"/>' +
+          // Head
+          '<ellipse cx="110" cy="126" rx="68" ry="60" fill="' + opts.fur + '" stroke="#1e293b" stroke-width="5"/>' +
+          patch + stripes + muzzle +
+          // Eyes
+          '<circle cx="84" cy="118" r="11" fill="' + opts.eye + '"/>' +
+          '<circle cx="136" cy="118" r="11" fill="' + opts.eye + '"/>' +
+          '<circle cx="80" cy="114" r="3.8" fill="#ffffff"/>' +
+          '<circle cx="132" cy="114" r="3.8" fill="#ffffff"/>' +
+          // Blush
+          '<ellipse cx="64" cy="134" rx="9" ry="5" fill="#fb7185" opacity="0.5"/>' +
+          '<ellipse cx="156" cy="134" rx="9" ry="5" fill="#fb7185" opacity="0.5"/>' +
+          // Nose & mouth
+          '<polygon points="103,131 117,131 110,139" fill="#f472b6"/>' +
+          '<path d="M96 144 Q103 152 110 143 Q117 152 124 144" fill="none" stroke="#1e293b" stroke-width="4" stroke-linecap="round"/>' +
+          // Whiskers
+          '<path d="M36 126 L64 130 M34 140 L63 139 M184 126 L156 130 M186 140 L157 139" stroke="#1e293b" stroke-width="3.5" stroke-linecap="round"/>' +
+          '</svg>';
+        return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+      }
+
+      var CAT_SPECS = [
+        { bg: '#fef3c7', fur: '#f59e0b', innerEar: '#fda4af', eye: '#1e293b', stripes: '#b45309', muzzle: '#fffbeb' },
+        { bg: '#ede9fe', fur: '#334155', innerEar: '#f472b6', eye: '#facc15', muzzle: '#f8fafc' },
+        { bg: '#e0ecff', fur: '#f8fafc', innerEar: '#f9a8d4', eye: '#0f172a' },
+        { bg: '#dcfce7', fur: '#fff7ed', innerEar: '#fb7185', eye: '#1e293b', patch: '#ea580c' }
+      ];
+
+      function loadImage(src) {
+        return new Promise(function (resolve) {
+          var img = new Image();
+          img.onload = function () { resolve(img); };
+          img.src = src;
+        });
+      }
+
+      Promise.all(CAT_SPECS.map(function (s) { return loadImage(makeCatSvg(s)); })).then(function (cats) {
+        var canvas = document.getElementById('stage');
+        var engine = new HeadbopEngine({
+          canvas: canvas,
+          images: cats.slice(0, 3),
+          bpm: 128,
+          background: 'classic',
+          bounceCurve: 'sharp',
+          cameraPan: true
+        });
+        engine.start();
+
+        var bpmSlider = document.getElementById('bpmSlider');
+        var bpmVal = document.getElementById('bpmVal');
+        var statusText = document.getElementById('statusText');
+        var btnClassic = document.getElementById('btnClassic');
+        var btnGreen = document.getElementById('btnGreen');
+        var panToggle = document.getElementById('panToggle');
+        var togglePlay = document.getElementById('togglePlay');
+        var playing = true;
+
+        function updateStatus() {
+          var bgLabel = engine.background === 'greenscreen' ? 'Green Screen (#00FF00)' : 'Classic (#000000)';
+          var panLabel = engine.cameraPan ? '16-beat pan' : 'Static camera';
+          statusText.textContent = engine.bpm + ' BPM · ' + bgLabel + ' · ' + panLabel;
+        }
+
+        function setBpmUI(val) {
+          engine.setBpm(val);
+          bpmSlider.value = engine.bpm;
+          bpmVal.textContent = engine.bpm + ' BPM';
+          document.querySelectorAll('[data-bpm]').forEach(function (b) {
+            b.classList.toggle('active', Number(b.dataset.bpm) === engine.bpm);
+          });
+          updateStatus();
+        }
+
+        bpmSlider.addEventListener('input', function () { setBpmUI(bpmSlider.value); });
+        document.querySelectorAll('[data-bpm]').forEach(function (btn) {
+          btn.addEventListener('click', function () { setBpmUI(btn.dataset.bpm); });
+        });
+
+        btnClassic.addEventListener('click', function () {
+          engine.setBackground('classic');
+          btnClassic.classList.add('active');
+          btnGreen.classList.remove('green-active');
+          updateStatus();
+        });
+
+        btnGreen.addEventListener('click', function () {
+          engine.setBackground('greenscreen');
+          btnGreen.classList.add('green-active');
+          btnClassic.classList.remove('active');
+          updateStatus();
+        });
+
+        document.querySelectorAll('[data-curve]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            engine.setBounceCurve(btn.dataset.curve);
+            document.querySelectorAll('[data-curve]').forEach(function (b) {
+              b.classList.toggle('active', b === btn);
+            });
+          });
+        });
+
+        document.querySelectorAll('[data-count]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var n = Number(btn.dataset.count);
+            engine.setImages(cats.slice(0, n));
+            document.querySelectorAll('[data-count]').forEach(function (b) {
+              b.classList.toggle('active', b === btn);
+            });
+          });
+        });
+
+        panToggle.addEventListener('change', function () {
+          engine.setCameraPan(panToggle.checked);
+          updateStatus();
+        });
+
+        togglePlay.addEventListener('click', function () {
+          playing = !playing;
+          if (playing) {
+            engine.start();
+            togglePlay.textContent = 'Pause Animation';
+          } else {
+            engine.stop();
+            togglePlay.textContent = 'Resume Animation';
+          }
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
