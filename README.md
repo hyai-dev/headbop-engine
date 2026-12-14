@@ -2,6 +2,8 @@
 
 Zero-dependency HTML5 Canvas micro-engine (~165 lines) for BPM-synced headbop animations and clean `#00FF00` chroma-key green screen overlays.
 
+**Live Interactive Demo:** [https://hyai-dev.github.io/headbop-engine/demo/](https://hyai-dev.github.io/headbop-engine/demo/)
+
 ![Headbop Engine Live Demo](assets/demo.gif)
 
 > **Online Studio (No Install, Free 720p MP4 & GIF, On-Device AI Cutout, Phonk 808 Beats, CapCut Green Screen):**
@@ -51,9 +53,11 @@ Most meme and short-form video tools either force you to keyframe every beat man
 
 ---
 
-## Run the Interactive Demo Locally
+## Live Demo & Local Setup
 
-Open [`demo/index.html`](demo/index.html) directly in any modern browser (no build step or bundler required):
+Try the live browser demo hosted on GitHub Pages: **[hyai-dev.github.io/headbop-engine/demo](https://hyai-dev.github.io/headbop-engine/demo/)**.
+
+Or run it locally by opening [`demo/index.html`](demo/index.html) directly in any modern browser (no build step or bundler required):
 
 ```bash
 git clone https://github.com/hyai-dev/headbop-engine.git
